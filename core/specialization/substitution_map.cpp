@@ -28,6 +28,7 @@ std::optional<bool> IrSubstitutionMap::computeNodeSubstitution(
         return std::nullopt;
     }
 
+    if (it->second == nullptr) return false;
     const auto *originalExpression = it->second->originalExpression();
     originalExpression =
         originalExpression->apply(SubstituteSymbolicVariable(controlPlaneAssignments));
@@ -54,7 +55,7 @@ std::optional<const IR::Literal *> IrSubstitutionMap::isExpressionConstant(
     const IR::Expression *expression) const {
     auto it = find(expression);
     if (it != end()) {
-        return it->second->substitution();
+        return it->second == nullptr ? std::nullopt : it->second->substitution();
     }
     warning(
         "Unable to find node %1% in the expression map of this execution state. There might be "

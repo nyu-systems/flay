@@ -14,12 +14,10 @@ class NodeAnnotationMap {
     /// Associated reachability information with a particular node.
     ReachabilityMap _reachabilityMap;
 
-    /// A mapping of expressions to their values in the node annotation map.
+    /// A null entry means that different visits to the expression produced different values.
     SubstitutionMap _substitutionMap;
 
-    /// A mapping of symbolic variables to IR nodes that depend on these symbolic variables in the
-    /// node annotation map. This map can we used for incremental re-computation.
-    SymbolMap _expressionSymbolMap;
+    bool mergeExpression(const IR::Expression *expression, SubstitutionExpression *value);
 
     /// A mapping of symbolic variables to IR nodes that depend on these symbolic variables in the
     /// node annotation map. This map can we used for incremental re-computation.
@@ -44,14 +42,14 @@ class NodeAnnotationMap {
     /// @returns the reachability symbol map accumulated in the map.
     [[nodiscard]] SymbolMap reachabilitySymbolMap() const;
 
-    /// @returns the expression symbol map accumulated in the map.
+    /// @returns the symbolic dependencies of unambiguous substitutions.
     [[nodiscard]] SymbolMap expressionSymbolMap() const;
 
     /// @returns the reachability map associated with the node annotation map.
     [[nodiscard]] ReachabilityMap reachabilityMap() const;
 
-    /// @returns the expression map associated with the node annotation map.
-    [[nodiscard]] SubstitutionMap substitutionMap() const;
+    /// A null value marks a read that differs between visits and cannot be substituted.
+    [[nodiscard]] const SubstitutionMap &substitutionMap() const;
 };
 
 }  // namespace P4::P4Tools::Flay

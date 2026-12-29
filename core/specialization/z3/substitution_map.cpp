@@ -31,6 +31,10 @@ Z3SolverSubstitutionMap::Z3SolverSubstitutionMap(const NodeAnnotationMap &map)
     : _symbolMap(map.expressionSymbolMap()) {
     Util::ScopedTimer timer("Precomputing Z3 Substitution Map");
     for (auto &[node, substitutionExpression] : map.substitutionMap()) {
+        if (substitutionExpression == nullptr) {
+            emplace(node, nullptr);
+            continue;
+        }
         auto *z3SubstitutionExpression = new Z3SubstitutionExpression(
             substitutionExpression->condition(), substitutionExpression->originalExpression(),
             Z3Cache::set(substitutionExpression->originalExpression()).simplify());
@@ -46,6 +50,7 @@ std::optional<bool> Z3SolverSubstitutionMap::computeNodeSubstitution(
         return std::nullopt;
     }
 
+    if (it->second == nullptr) return false;
     auto original = it->second->originalZ3Expression();
     auto newExpr = assignmentSet.substitute(original).simplify();
     auto previousSubstitution = it->second->substitution();
@@ -79,7 +84,7 @@ std::optional<const IR::Literal *> Z3SolverSubstitutionMap::isExpressionConstant
     const IR::Expression *expression) const {
     auto it = find(expression);
     if (it != end()) {
-        return it->second->substitution();
+        return it->second == nullptr ? std::nullopt : it->second->substitution();
     }
     warning(
         "Unable to find node %1% in the expression map of this execution state. There might be "
