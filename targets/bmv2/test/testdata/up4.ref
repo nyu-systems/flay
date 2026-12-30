@@ -1,7 +1,6 @@
 Eliminated node at line 692: if (interfaces.apply().hit) {
 Eliminated node at line 689: if (!my_station.apply().hit) {
 Eliminated node at line 443: routes_v4.apply();
-Eliminated node at line 407: acls.apply();
 Eliminated node at line 759: if (std_meta.egress_port == 255) {
 Replaced node at line 571: local_meta.ue_addr : exact @name("ue_address") ; with 0
 Replaced node at line 572: local_meta.application_id: exact @name("app_id") ; with 0
@@ -15,7 +14,7 @@ Replaced node at line 616: local_meta.tunnel_peer_id: exact @name("tunnel_peer_i
 Replaced node at line 385: local_meta.src_iface : ternary @name("src_iface") ; with 0
 Replaced node at line 759: if (std_meta.egress_port == 255) { with 0
 statement_count_before:236
-statement_count_after:194
+statement_count_after:195
 cyclomatic_complexity:81
 num_parsers_paths:38
 num_updates_processed:0

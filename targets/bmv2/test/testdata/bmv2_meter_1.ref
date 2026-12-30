@@ -1,7 +1,6 @@
-Eliminated node at line 51: h.h.color_status = 2;
-Eliminated node at line 53: h.h.color_status = 1;
+
 statement_count_before:7
-statement_count_after:5
+statement_count_after:7
 cyclomatic_complexity:2
 num_parsers_paths:1
 num_updates_processed:0

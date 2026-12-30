@@ -242,15 +242,9 @@ PassManager FlayTarget::mkPrivateMidEnd(const CompilerOptions &options, P4::Refe
     return midEnd;
 }
 
-class P4ToolsFrontEndPolicy : public P4::FrontEndPolicy {
-    [[nodiscard]] bool skipSideEffectOrdering() const override { return true; }
-};
-
 P4::FrontEnd FlayTarget::mkFrontEnd() const {
-    if (FlayOptions::get().skipSideEffectOrdering()) {
-        return P4::FrontEnd(new P4ToolsFrontEndPolicy());
-    }
-    return {};
+    static FlayFrontEndPolicy policy;
+    return P4::FrontEnd(&policy);
 }
 
 ICompileContext *FlayTarget::makeContext() const {

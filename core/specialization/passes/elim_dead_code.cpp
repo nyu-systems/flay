@@ -4,6 +4,7 @@
 
 #include "backends/p4tools/common/lib/logging.h"
 #include "backends/p4tools/common/lib/table_utils.h"
+#include "backends/p4tools/modules/flay/core/interpreter/target.h"
 #include "backends/p4tools/modules/flay/core/lib/return_macros.h"
 #include "backends/p4tools/modules/flay/options.h"
 #include "ir/node.h"
@@ -157,6 +158,8 @@ const IR::Node *ElimDeadCode::preorder(IR::MethodCallStatement *stmt) {
     ASSIGN_OR_RETURN(auto &tableDecl, _refMap.get().getDeclaration(tableReference.path, false),
                      stmt);
     ASSIGN_OR_RETURN(auto &table, tableDecl.to<IR::P4Table>(), stmt);
+
+    if (FlayTarget::get().hasDirectResources(table)) return stmt;
 
     TableUtils::TableProperties properties;
     TableUtils::checkTableImmutability(table, properties);

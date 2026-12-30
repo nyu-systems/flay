@@ -20,7 +20,11 @@ class V1ModelFlayTarget : public FlayTarget {
     /// Registers this target.
     static void make();
 
+    [[nodiscard]] bool hasDirectResources(const IR::P4Table &table) const override;
+
  protected:
+    [[nodiscard]] P4::FrontEnd mkFrontEnd() const override;
+
     const ProgramInfo *produceProgramInfoImpl(const CompilerResult &compilerResult,
                                               const IR::Declaration_Instance *mainDecl) const final;
 
