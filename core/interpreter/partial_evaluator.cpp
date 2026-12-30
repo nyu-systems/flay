@@ -176,13 +176,9 @@ int PartialEvaluation::initialize() {
 
     printInfo("Starting data plane analysis...");
     Util::ScopedTimer timer("Data plane analysis");
-    const auto *pipelineSequence = programInfo().getPipelineSequence();
     auto &stepper =
         FlayTarget::getStepper(programInfo(), mutableControlPlaneConstraints(), executionState);
-    stepper.initializeState();
-    for (const auto *node : *pipelineSequence) {
-        node->apply(stepper);
-    }
+    stepper.executePipeline();
     /// Substitute any placeholder variables encountered in the execution state.
     printInfo("Substituting placeholder variables...");
     executionState.substitutePlaceholders();

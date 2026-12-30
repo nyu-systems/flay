@@ -15,8 +15,10 @@
 
 namespace P4::P4Tools::Flay {
 
-ExecutionState::ExecutionState(const IR::P4Program *program)
-    : AbstractExecutionState(program), executionCondition(nullptr) {}
+ExecutionState::ExecutionState(const IR::P4Program *program, bool collectAnnotations)
+    : AbstractExecutionState(program), executionCondition(nullptr) {
+    if (collectAnnotations) _nodeAnnotationMap.emplace();
+}
 
 const IR::PathExpression ExecutionState::PLACEHOLDER_LABEL = IR::PathExpression("*placeholder");
 
@@ -100,7 +102,8 @@ void ExecutionState::merge(const ExecutionState &mergeState, const IR::Expressio
     const auto *cond = condition != nullptr ? condition : mergeState.getExecutionCondition();
     cond = SimplifyExpression::simplify(cond);
     const auto &mergeEnv = mergeState.getSymbolicEnv();
-    _nodeAnnotationMap.mergeAnnotationMapping(mergeState.nodeAnnotationMap());
+    if (_nodeAnnotationMap)
+        _nodeAnnotationMap->mergeAnnotationMapping(mergeState.nodeAnnotationMap());
 
     if (const auto *boolExpr = cond->to<IR::BoolLiteral>()) {
         // If the condition is false, do nothing. If it is true, set all the values.
@@ -135,10 +138,13 @@ void ExecutionState::join(const ExecutionState &other) {
     executionCondition = SimplifyExpression::simplify(condition);
 }
 
-const NodeAnnotationMap &ExecutionState::nodeAnnotationMap() const { return _nodeAnnotationMap; }
+const NodeAnnotationMap &ExecutionState::nodeAnnotationMap() const {
+    return _nodeAnnotationMap.value();
+}
 
 void ExecutionState::addReachabilityMapping(const IR::Node *node, const IR::Expression *cond) {
-    bool notAlreadyInMap = _nodeAnnotationMap.initializeReachabilityMapping(
+    if (!_nodeAnnotationMap) return;
+    bool notAlreadyInMap = _nodeAnnotationMap->initializeReachabilityMapping(
         node, new IR::LAnd(getExecutionCondition(), cond));
     if (!notAlreadyInMap && FlayOptions::get().isStrict()) {
         // Throw a fatal error if we try to add a duplicate mapping.
@@ -152,12 +158,12 @@ void ExecutionState::addReachabilityMapping(const IR::Node *node, const IR::Expr
 void ExecutionState::addExpressionMapping(const IR::Expression *expression,
                                           const IR::Expression *value) {
     // TODO: Think about better handling of these types of errors?
-    if (!expression->type->is<IR::Type_Bits>()) {
+    if (!_nodeAnnotationMap || !expression->type->is<IR::Type_Bits>()) {
         return;
     }
 
     bool notAlreadyInMap =
-        _nodeAnnotationMap.initializeExpressionMapping(expression, value, getExecutionCondition());
+        _nodeAnnotationMap->initializeExpressionMapping(expression, value, getExecutionCondition());
     if (!notAlreadyInMap && FlayOptions::get().isStrict()) {
         // Throw a fatal error if we try to add a duplicate mapping.
         // This can affect the correctness of the entire mapping.
@@ -184,12 +190,12 @@ std::optional<const IR::Expression *> ExecutionState::getPlaceholderValue(
 }
 
 void ExecutionState::substitutePlaceholders() {
-    if (!FlayOptions::get().usePlaceholders()) {
+    if (!_nodeAnnotationMap || !FlayOptions::get().usePlaceholders()) {
         return;
     }
     Util::ScopedTimer timer("Placeholder Substitution");
     auto substitute = SubstitutePlaceHolders(*this);
-    _nodeAnnotationMap.substitutePlaceholders(substitute);
+    _nodeAnnotationMap->substitutePlaceholders(substitute);
 }
 
 /* =========================================================================================

@@ -62,6 +62,9 @@ class FlayStepper : public Inspector {
     virtual ExpressionResolver &createExpressionResolver() const = 0;
 
  public:
+    /// Execute the target's pipeline and leave its outputs in the supplied execution state.
+    void executePipeline();
+
     /// Pre-run initialization method. Every stepper should implement this.
     /// TODO: Replace with init_apply?
     virtual void initializeState() = 0;
