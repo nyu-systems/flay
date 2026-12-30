@@ -1,0 +1,13 @@
+Eliminated node at line 70: fun({dstAddr = (tb1.apply().hit ? hdr.ethernet.dstAddr : 48w1),
+Eliminated node at line 70: fun({dstAddr = (tb1.apply().hit ? hdr.ethernet.dstAddr : 48w1),
+Eliminated node at line 71: srcAddr = (tb2.apply().hit ? hdr.ethernet.srcAddr : 48w1)}): exact @name("abc");
+Eliminated node at line 71: srcAddr = (tb2.apply().hit ? hdr.ethernet.srcAddr : 48w1)}): exact @name("abc");
+Eliminated node at line 79: tb.apply();
+Replaced node at line 70: fun({dstAddr = (tb1.apply().hit ? hdr.ethernet.dstAddr : 48w1), with 0
+statement_count_before:14
+statement_count_after:11
+cyclomatic_complexity:5
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

@@ -1,0 +1,9 @@
+Eliminated node at line 83: acl_ingress_table.apply();
+Replaced node at line 74: local_metadata.l4_dst_port : ternary @name("l4_dst_port"); with 0
+statement_count_before:8
+statement_count_after:7
+cyclomatic_complexity:1
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

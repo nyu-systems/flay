@@ -1,0 +1,8 @@
+
+statement_count_before:27
+statement_count_after:19
+cyclomatic_complexity:11
+num_parsers_paths:3
+num_updates_processed:0
+num_respecializations:0
+

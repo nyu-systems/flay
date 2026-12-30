@@ -3,6 +3,9 @@
 
 #include <gtest/gtest.h>
 
+#include <memory>
+#include <utility>
+
 #include "backends/p4tools/common/compiler/context.h"
 #include "backends/p4tools/modules/flay/core/interpreter/target.h"
 #include "backends/p4tools/modules/flay/register.h"
@@ -12,12 +15,12 @@
 namespace P4::P4Tools {
 
 class P4FlayTest : public testing::Test {
-    AutoCompileContext *_ctx = nullptr;
+    std::unique_ptr<AutoCompileContext> _ctx;
 
  public:
     void SetUp() override {
-        _ctx =
-            new AutoCompileContext(new P4Tools::CompileContext<P4::P4Tools::Flay::FlayOptions>());
+        _ctx = std::make_unique<AutoCompileContext>(
+            std::make_unique<P4Tools::CompileContext<Flay::FlayOptions>>());
     }
 
     [[nodiscard]] static std::optional<std::unique_ptr<AutoCompileContext>> SetUp(
@@ -31,7 +34,7 @@ class P4FlayTest : public testing::Test {
         if (!ctxOpt.has_value()) {
             return std::nullopt;
         }
-        return std::make_unique<AutoCompileContext>(ctxOpt.value());
+        return std::make_unique<AutoCompileContext>(std::move(*ctxOpt));
     }
 };
 

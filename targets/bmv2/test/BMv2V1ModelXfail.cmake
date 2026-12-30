@@ -23,16 +23,17 @@ p4tools_add_xfail_reason(
 p4tools_add_xfail_reason(
   "flay-bmv2-v1model"
   "Unknown or unimplemented extern method: .*"
-  issue1882-bmv2.p4 # Unknown or unimplemented extern method: extr.increment
-  issue1882-1-bmv2.p4 # Unknown or unimplemented extern method: extr.increment
-  issue2664-bmv2.p4 # Unknown or unimplemented extern method: ipv4_checksum.update
-  issue1193-bmv2.p4 # Unknown or unimplemented extern method: c.count
+  generic-extern-instance-argument.p4 # Custom extern function observe.
+  issue1882.p4 # Unknown or unimplemented extern method: extr.increment
+  issue1882-1.p4 # Unknown or unimplemented extern method: extr.increment
+  issue2664.p4 # Unknown or unimplemented extern method: ipv4_checksum.update
+  issue1193.p4 # Unknown or unimplemented extern method: c.count
 )
 
 p4tools_add_xfail_reason(
   "flay-bmv2-v1model"
   "Unable to find var .* in the symbolic environment"
-  union-valid-bmv2.p4 # Unable to find var h.u.*valid; in the symbolic environment.
+  union-valid.p4 # Unable to find var h.u.*valid; in the symbolic environment.
   issue3091.p4 # WONTFIX Unable to find var ternary; in the symbolic environment.
 )
 
@@ -71,7 +72,7 @@ p4tools_add_xfail_reason(
   # issue2345-with_nested_if.p4
   # issue420.p4
   # predication_issue_3.p4
-  # dash-pipeline-v1model-bmv2.p4
+  # dash-pipeline.p4
 )
 
 # We are trying to map a duplicate condition to the reachability map.
@@ -86,17 +87,17 @@ p4tools_add_xfail_reason(
   "flay-bmv2-v1model"
   "Failed BMv2 compilation."
   # This test uses a feature currently unsupported in the BMv2 back-end.
-  issue907-bmv2.p4
+  issue907.p4
   # These tests use a table key with type 'error'
-  issue1062-bmv2.p4
+  issue1062.p4
   # This reads stack.next
-  issue692-bmv2.p4
+  issue692.p4
   # These test use computations in the verify/update checksum controls - unsupported
-  issue1765-1-bmv2.p4
+  issue1765-1.p4
   # This test tries to hash (via the hash extern) a value that isn't a tuple - unsupported
-  hashing-non-tuple-bmv2.p4
+  hashing-non-tuple.p4
   # Similarly, this test hashes on a bit input.
-  issue584-1-bmv2.p4
+  issue584-1.p4
 )
 
 # Unsupported architecture, now diagnosed before attempting to interpret its blocks.
@@ -110,5 +111,5 @@ p4tools_add_xfail_reason(
 p4tools_add_xfail_reason(
   "flay-bmv2-v1model"
   "type ForStatement not implemented in the core stepper"
-  forloop-bmv2.p4
+  forloop.p4
 )

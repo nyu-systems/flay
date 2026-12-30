@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "backends/p4tools/common/lib/util.h"
-#include "backends/p4tools/modules/flay/core/control_plane/protobuf_utils.h"
+#include "backends/p4tools/modules/flay/core/lib/return_macros.h"
 #include "backends/p4tools/modules/flay/targets/bmv2/program_info.h"
 #include "backends/p4tools/modules/flay/targets/bmv2/stepper.h"
 #include "control-plane/p4RuntimeSerializer.h"
@@ -146,21 +146,7 @@ CompilerResultOrError V1ModelFlayTarget::runCompilerImpl(const CompilerOptions &
         return std::nullopt;
     }
 
-    std::optional<P4::P4RuntimeAPI> p4runtimeApi;
-    auto p4UserInfo = FlayOptions::get().userP4Info();
-    if (p4UserInfo.has_value()) {
-        ASSIGN_OR_RETURN(
-            auto p4Info,
-            Protobuf::deserializeObjectFromFile<p4::config::v1::P4Info>(p4UserInfo.value()),
-            std::nullopt);
-        p4runtimeApi = P4::P4RuntimeAPI(new p4::config::v1::P4Info(p4Info), nullptr);
-    } else {
-        /// After the front end, get the P4Runtime API for the V1model architecture.
-        p4runtimeApi = P4::P4RuntimeSerializer::get()->generateP4Runtime(program, "v1model"_cs);
-        if (errorCount() > 0) {
-            return std::nullopt;
-        }
-    }
+    ASSIGN_OR_RETURN(auto p4runtimeApi, getP4RuntimeApi(program, "v1model"_cs), std::nullopt);
 
     program = runMidEnd(options, program);
     if (program == nullptr) {
@@ -177,8 +163,8 @@ CompilerResultOrError V1ModelFlayTarget::runCompilerImpl(const CompilerOptions &
                      Bmv2ControlPlaneInitializer().generateInitialControlPlaneConstraints(program),
                      std::nullopt);
 
-    return {*new FlayCompilerResult{CompilerResult(*program), *originalProgram,
-                                    p4runtimeApi.value(), initialControlPlaneState}};
+    return {*new FlayCompilerResult{CompilerResult(*program), *originalProgram, p4runtimeApi,
+                                    initialControlPlaneState}};
 }
 
 }  // namespace P4::P4Tools::Flay::V1Model

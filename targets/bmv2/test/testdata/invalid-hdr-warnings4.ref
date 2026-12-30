@@ -1,6 +1,6 @@
 
-statement_count_before:34
-statement_count_after:34
+statement_count_before:36
+statement_count_after:36
 cyclomatic_complexity:0
 num_parsers_paths:1
 num_updates_processed:0

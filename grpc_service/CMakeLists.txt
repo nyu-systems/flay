@@ -4,6 +4,8 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 add_library(flay-grpc OBJECT ${P4TOOLS_P4RUNTIME_RT_PROTO})
 target_link_libraries(flay-grpc PUBLIC grpc++ PRIVATE controlplane PRIVATE flay-runtime)
+# The generated source includes "p4/v1/p4runtime.grpc.pb.h" relative to PROTOC_OUT_DIR.
+target_include_directories(flay-grpc PRIVATE ${CMAKE_BINARY_DIR}/control-plane)
 
 protobuf_generate(
   TARGET flay-grpc

@@ -310,17 +310,15 @@ bool ExpressionResolver::preorder(const IR::MethodCallExpression *call) {
     for (size_t idx = 0; idx < callArguments->size(); ++idx) {
         const auto *arg = callArguments->at(idx);
         const auto *param = methodParams.at(idx);
-        const IR::Expression *computedExpr;
-        if (param->type->is<IR::Type_Extern>()) {
-            // Parameters of `Type_Extern` will be parsed (if necessary) in the lambda handlers.
-            computedExpr = nullptr;
-        } else {
-            computedExpr = computeResult(arg->expression);
-            if (param->direction == IR::Direction::InOut ||
-                param->direction == IR::Direction::Out) {
-                auto stateVar = ToolsVariables::convertReference(arg->expression);
-                computedExpr = new IR::InOutReference(stateVar, computedExpr);
-            }
+        if (IR::getExternType(param->type) != nullptr) {
+            // Extern handlers need the instance itself, including for specialized extern types.
+            resolvedArgs.push_back(arg);
+            continue;
+        }
+        const auto *computedExpr = computeResult(arg->expression);
+        if (param->direction == IR::Direction::InOut || param->direction == IR::Direction::Out) {
+            auto stateVar = ToolsVariables::convertReference(arg->expression);
+            computedExpr = new IR::InOutReference(stateVar, computedExpr);
         }
         auto *newArg = arg->clone();
         newArg->expression = computedExpr;
@@ -344,9 +342,7 @@ bool ExpressionResolver::preorder(const IR::MethodCallExpression *call) {
             // the qualifier determines the extern object containing the method being invoked.
             BUG_CHECK(method->expr, "Method call has unexpected format: %1%", call);
 
-            // Handle extern calls. They may also be of Type_SpecializedCanonical.
-            if (method->expr->type->is<IR::Type_Extern>() ||
-                method->expr->type->is<IR::Type_SpecializedCanonical>()) {
+            if (IR::getExternType(method->expr->type) != nullptr) {
                 const auto *path = method->expr->checkedTo<IR::PathExpression>();
                 result = processExtern({*call, *path, method->member, &resolvedArgs, programInfo,
                                         controlPlaneConstraints(), state});

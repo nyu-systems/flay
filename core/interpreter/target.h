@@ -40,6 +40,9 @@ class FlayTarget : public CompilerTarget {
         const FlayCompilerResult &compilerResult, const FlayOptions &options);
 
  protected:
+    /// Load the supplied P4Info or generate it for this architecture after the front end.
+    static std::optional<P4RuntimeAPI> getP4RuntimeApi(const IR::P4Program *program, cstring arch);
+
     /// @see @produceProgramInfo.
     [[nodiscard]] virtual const ProgramInfo *produceProgramInfoImpl(
         const CompilerResult &compilerResult) const;

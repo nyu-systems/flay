@@ -1,0 +1,8 @@
+Eliminated node at line 81: ternary_table.apply();
+statement_count_before:7
+statement_count_after:6
+cyclomatic_complexity:3
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

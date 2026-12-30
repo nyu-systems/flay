@@ -1,0 +1,8 @@
+Replaced node at line 41: if (h.eth_hdr.index ==8w15) with 15
+statement_count_before:5
+statement_count_after:5
+cyclomatic_complexity:1
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

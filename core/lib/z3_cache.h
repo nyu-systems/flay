@@ -10,14 +10,16 @@
 namespace P4::P4Tools {
 
 /// Memoizes P4C expressions which have been translated to Z3 expressions.
-class Z3Cache : protected absl::flat_hash_map<const IR::Expression *, z3::expr> {
+class Z3Cache {
     /// The Z3 solver.
     Z3Solver _z3Solver;
 
     /// The Z3 translator.
     Z3Translator _z3Translator;
 
- private:
+    /// Destroy cached expressions before the solver releases their context.
+    absl::flat_hash_map<const IR::Expression *, z3::expr> _expressions;
+
     Z3Cache() : _z3Translator(_z3Solver) {}
 
     /// The cache is a singleton instance.
@@ -28,27 +30,27 @@ class Z3Cache : protected absl::flat_hash_map<const IR::Expression *, z3::expr> 
 
     /// See @set.
     z3::expr setImpl(const IR::Expression *expression) {
-        auto it = find(expression);
+        auto it = _expressions.find(expression);
         // Already set, nothing to do here.
-        if (it != end()) {
+        if (it != _expressions.end()) {
             return it->second;
         }
         auto result = _z3Translator.translate(expression).simplify();
-        insert({expression, result});
+        _expressions.emplace(expression, result);
         return result;
     }
 
     /// See @get.
     std::optional<z3::expr> getImpl(const IR::Expression *expression) const {
-        auto it = find(expression);
-        if (it != end()) {
+        auto it = _expressions.find(expression);
+        if (it != _expressions.end()) {
             return it->second;
         }
         return std::nullopt;
     }
 
     /// See @remove.
-    void removeImpl(const IR::Expression *expression) { erase(expression); }
+    void removeImpl(const IR::Expression *expression) { _expressions.erase(expression); }
 
  public:
     /// Return the memoized Z3 expression for the provided expression.

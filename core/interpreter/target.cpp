@@ -1,6 +1,8 @@
 #include "backends/p4tools/modules/flay/core/interpreter/target.h"
 
+#include <memory>
 #include <string>
+#include <utility>
 
 #include "backends/bmv2/common/annotations.h"
 #include "backends/p4tools/common/compiler/compiler_target.h"
@@ -14,8 +16,10 @@
 #include "backends/p4tools/modules/flay/core/control_plane/protobuf_utils.h"
 #include "backends/p4tools/modules/flay/core/interpreter/program_info.h"
 #include "backends/p4tools/modules/flay/toolname.h"
+#include "control-plane/p4RuntimeSerializer.h"
 #include "frontends/common/constantFolding.h"
 #include "frontends/common/resolveReferences/referenceMap.h"
+#include "frontends/p4/moveDeclarations.h"
 #include "frontends/p4/simplify.h"
 #include "frontends/p4/typeChecking/typeChecker.h"
 #include "ir/declaration.h"
@@ -28,6 +32,7 @@
 #include "midend/booleanKeys.h"
 #include "midend/convertEnums.h"
 #include "midend/convertErrors.h"
+#include "midend/eliminateInvalidHeaders.h"
 #include "midend/eliminateNewtype.h"
 #include "midend/eliminateSerEnums.h"
 #include "midend/eliminateTypedefs.h"
@@ -48,6 +53,23 @@ namespace P4::P4Tools::Flay {
 
 FlayTarget::FlayTarget(const std::string &deviceName, const std::string &archName)
     : CompilerTarget(TOOL_NAME, deviceName, archName) {}
+
+std::optional<P4RuntimeAPI> FlayTarget::getP4RuntimeApi(const IR::P4Program *program,
+                                                        cstring arch) {
+    if (auto path = FlayOptions::get().userP4Info()) {
+        auto info = Protobuf::deserializeObjectFromFile<p4::config::v1::P4Info>(*path);
+        if (!info) {
+            return std::nullopt;
+        }
+        return P4RuntimeAPI(std::make_shared<p4::config::v1::P4Info>(std::move(*info)),
+                            std::make_shared<p4::v1::WriteRequest>());
+    }
+    auto api = P4RuntimeSerializer::get()->generateP4Runtime(program, arch);
+    if (errorCount() > 0) {
+        return std::nullopt;
+    }
+    return api;
+}
 
 const ProgramInfo *FlayTarget::produceProgramInfoImpl(const CompilerResult &compilerResult) const {
     const auto &program = compilerResult.getProgram();
@@ -196,6 +218,10 @@ PassManager FlayTarget::mkPrivateMidEnd(const CompilerOptions &options, P4::Refe
         // Remove exit statements from the program.
         // TODO: We should not depend on this pass. It has bugs.
         new P4::RemoveExits(typeMap),
+        // The parser unroller cannot evaluate invalid header literals. Move the temporary
+        // declarations that replace them into the enclosing parser or control.
+        new P4::EliminateInvalidHeaders(typeMap),
+        new P4::MoveDeclarations(),
         // Remove loops from parsers by unrolling them as far as the stack indices allow.
         // TODO: Get rid of this pass.
         new P4::ParsersUnroll(P4::ParserConfig{.unroll = true}, refMap, typeMap),

@@ -1,0 +1,11 @@
+Eliminated node at line 80: table_1.apply();
+Eliminated node at line 83: if (switch_var == 1 && h.h.b != h.h.a) {
+Eliminated node at line 88: table_2.apply();
+Replaced node at line 83: if (switch_var == 1 && h.h.b != h.h.a) { with 0
+statement_count_before:10
+statement_count_after:7
+cyclomatic_complexity:5
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

@@ -2,16 +2,22 @@
 Flay is a control-plane dead code elimination tool for P4 programs. Flay takes a P4 program and control-plane configuration and removes all the code that can not be executed with this particular configuration. Flay also removes code that is dead across programmable blocks. For example, code that is only executed if a header is valid, but that header is never set valid in the parser block.
 
 ## Building Flay
-Flay is a  [P4Tools](https://github.com/p4lang/p4c/tree/main/backends/p4tools) module, which itself is part of [P4C](https://github.com/p4lang/p4c). To be able to use Flay, you first need to build P4C. Instructions can be found [here](https://github.com/p4lang/p4c#installing-p4c-from-source).
+Flay is a [P4Tools](https://github.com/p4lang/p4c/tree/main/backends/p4tools) module.
+It uses the [`fruffy/flay` branch of P4C](https://github.com/fruffy/p4c/tree/fruffy/flay).
+Install the [P4C dependencies](https://github.com/p4lang/p4c#installing-p4c-from-source),
+then run these commands from the directory that contains your `flay` checkout.
+Skip the clone if you already have that branch checked out in `p4c`.
 
-After building P4C, you need link Flay as a P4Tools module. The [CI scripts](https://github.com/fruffy/flay/blob/master/.github/workflows/ci-build.yml) describe a similar workflow.
-You will need to symlink Flay into the modules directory, rerun CMake in your P4C build directory, then rebuild.
+```sh
+git clone -b fruffy/flay https://github.com/fruffy/p4c.git
+ln -s "$PWD/flay" p4c/backends/p4tools/modules/flay
+cmake -S p4c -B p4c/build -DENABLE_TEST_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build p4c/build
+ctest --test-dir p4c/build -R '^flay-' --output-on-failure
 ```
-ln -sf flay p4c/backends/p4tools/modules/
-cd p4c/build
-cmake ..
-make
-```
+
+The reference tests use the version of Z3 that P4C builds by default.
+Other versions can simplify expressions differently and change which statements Flay removes.
 
 ## Parser analysis
 
