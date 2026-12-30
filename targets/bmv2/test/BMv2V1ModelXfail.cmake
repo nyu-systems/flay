@@ -83,22 +83,24 @@ p4tools_add_xfail_reason(
   "Reachability mapping for node .* already exists"
 )
 
-p4tools_add_xfail_reason(
-  "flay-bmv2-v1model"
-  "Failed BMv2 compilation."
-  # This test uses a feature currently unsupported in the BMv2 back-end.
-  issue907.p4
-  # These tests use a table key with type 'error'
-  issue1062.p4
-  # This reads stack.next
-  issue692.p4
-  # These test use computations in the verify/update checksum controls - unsupported
-  issue1765-1.p4
-  # This test tries to hash (via the hash extern) a value that isn't a tuple - unsupported
-  hashing-non-tuple.p4
-  # Similarly, this test hashes on a bit input.
-  issue584-1.p4
-)
+# The BMv2 compiler also rejects the original programs. Check its diagnostic after Flay
+# has compared the specialization with the reference.
+if(ENABLE_BMV2)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "Only registers with bit or int types" issue907.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "unsupported exact key expression" issue1062.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "Parser never reaches accept or reject state" issue692.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "next field read" next-def-use.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "Computations are not supported in update_checksum" issue1765-1.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "Only calls to update_checksum" issue841.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "expected a struct" hashing-non-tuple.p4 issue584-1.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "expected type to be a struct" issue3394.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "multiple of 8 bits" issue3225.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "the type should be a struct of headers, stacks, or unions"
+                          parser-unroll-test3.p4 parser-unroll-test4.p4 parser-unroll-test5.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model" "not invoked in ingress" v1model_circular_clone_call.p4)
+  p4tools_add_xfail_reason("flay-bmv2-v1model-config" "action parameters must be bit<> or int<>"
+                          v1model_default_override_1.p4 v1model_default_override_2.p4)
+endif()
 
 # Unsupported architecture, now diagnosed before attempting to interpret its blocks.
 p4tools_add_xfail_reason(

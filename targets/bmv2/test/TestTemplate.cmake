@@ -46,9 +46,10 @@ function(p4tools_add_test_with_args)
 
   file(APPEND ${__testfile} "${driver} --target ${target} --arch ${arch} "
                             "${test_args} \"$@\" --file ${p4test} --optimized-output-dir ${__testfolder}\n")
-  file(APPEND ${__testfile} "${CMAKE_BINARY_DIR}/p4c-bm2-ss --target ${target} --arch ${arch} "
-                            "${__testfolder}/optimized.final.p4 || echo \"Failed BMv2 compilation.\"\n"
-  )
+  if(ENABLE_BMV2)
+    file(APPEND ${__testfile} "${P4C_BINARY_DIR}/p4c-bm2-ss --target ${target} --arch ${arch} "
+                              "-o /dev/null ${__testfolder}/optimized.final.p4\n")
+  endif()
 
   execute_process(COMMAND chmod +x ${__testfile})
   separate_arguments(__args UNIX_COMMAND ${cmake_args})
