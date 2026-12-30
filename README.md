@@ -23,6 +23,39 @@ To build the gRPC client and service library, add `-DP4TOOLS_FLAY_WITH_GRPC=ON`
 to the CMake command. Building gRPC with the bundled Protobuf requires CMake
 3.24 or later. An installed P4Runtime package must include the `grpc` component.
 
+## Comparing controls
+
+`flay_compare` checks whether two compiled controls produce the same outputs
+for every input. For example, to compare the ingress controls of two v1model
+programs, run:
+
+```sh
+cases=flay/targets/bmv2/test/equivalence
+p4c/build/backends/p4tools/modules/flay/tools/flay_compare bmv2 v1model Ingress \
+    "$cases/source.p4" "$cases/changed.p4"
+```
+
+Both controls compute the same egress port. When the ingress port is 8, the
+first control writes 8 to `m.port` and the second writes 0. Flay reports
+`Different` and prints a counterexample with `arg2.ingress_port = 8`. Arguments
+are numbered from zero so that renaming a parameter does not change the result.
+Replacing `changed.p4` with `rewrite.p4` gives `Equivalent`.
+
+Flay executes the selected control in isolation. Its inputs can take any value,
+including values that the parser never produces. The check covers assignments
+and conditionals over booleans and unsigned bit strings, including fields of
+structs. Flay returns `Inconclusive` for unsupported operations such as table
+applications and extern calls, for header parameters, and for outputs that
+still depend on uninitialized values. The exit codes are 0 for `Equivalent`,
+1 for `Different`, and 2 for an inconclusive check or an error.
+
+The [C++ API](core/interpreter/equivalence.h) separates symbolic execution from
+the solver query. `summarizeControl` computes an expression for each `out` and
+`inout` field. `checkEquivalence` takes two summaries, a P4C `AbstractSolver`,
+and optional assumptions on the inputs. It asks for one input on which any
+output defined by the source becomes undefined or changes value. The command
+line tool uses Z3.
+
 ## Parser analysis
 
 Flay computes data-plane expressions using data-flow analysis with state merging.
