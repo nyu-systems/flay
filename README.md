@@ -44,9 +44,16 @@ Replacing `changed.p4` with `rewrite.p4` gives `Equivalent`.
 Flay executes the selected control in isolation. Its inputs can take any value,
 including values that the parser never produces. The check covers assignments
 and conditionals over booleans and unsigned bit strings, including fields of
-structs. Flay returns `Inconclusive` for unsupported operations such as table
-applications and extern calls, for header parameters, and for outputs that
-still depend on uninitialized values. The exit codes are 0 for `Equivalent`,
+structs and headers. For `in` and `inout` headers, Flay treats validity as a
+symbolic input and compares fields only when the header is valid. For example,
+`header.p4` and `header-rewrite.p4` produce the same outputs because the extra
+write in the second control occurs only when the tag is invalid. In contrast,
+`header-changed.p4` changes the output when the tag is valid and its ID is 8.
+
+Flay returns `Inconclusive` if it cannot establish that `isValid()` guards a
+header field read or if an output still depends on an uninitialized value.
+Changes to header validity, header stacks and unions, table applications, and
+extern calls are also unsupported. The exit codes are 0 for `Equivalent`,
 1 for `Different`, and 2 for an inconclusive check or an error.
 
 The [C++ API](core/interpreter/equivalence.h) separates symbolic execution from
