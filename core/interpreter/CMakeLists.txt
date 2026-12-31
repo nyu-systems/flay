@@ -1,5 +1,7 @@
 set(FLAY_INTERPRETER_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/compiler_result.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/control_summary.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/equivalence.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/execution_state.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/expression_resolver.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/externs.cpp

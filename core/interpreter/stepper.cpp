@@ -32,6 +32,13 @@ ControlPlaneConstraints &FlayStepper::controlPlaneConstraints() const {
     return _controlPlaneConstraints;
 }
 
+void FlayStepper::executePipeline() {
+    initializeState();
+    for (const auto *node : *getProgramInfo().getPipelineSequence()) {
+        node->apply(*this);
+    }
+}
+
 bool FlayStepper::preorder(const IR::Node *node) {
     P4C_UNIMPLEMENTED("Node %1% of type %2% not implemented in the core stepper.", node,
                       node->node_type_name());

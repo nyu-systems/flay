@@ -18,7 +18,7 @@ class ExecutionState : public AbstractExecutionState {
     const IR::Expression *executionCondition;
 
     /// Keeps track of the annotations on individual nodes in the program, for example reachability.
-    NodeAnnotationMap _nodeAnnotationMap;
+    std::optional<NodeAnnotationMap> _nodeAnnotationMap;
 
     /// A static label for placeholder variables used in Flay.
     static const IR::PathExpression PLACEHOLDER_LABEL;
@@ -85,8 +85,8 @@ class ExecutionState : public AbstractExecutionState {
      *  Constructors
      * =========================================================================================
      */
-    /// Creates an initial execution state for the given program.
-    explicit ExecutionState(const IR::P4Program *program);
+    /// Only specialization needs annotations on individual program points.
+    explicit ExecutionState(const IR::P4Program *program, bool collectAnnotations = true);
 
     /// Allocate a new execution state object with the same state as this object.
     /// Returns a reference, not a pointer.
