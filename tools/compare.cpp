@@ -9,6 +9,7 @@
 #include "backends/p4tools/modules/flay/core/interpreter/target.h"
 #include "backends/p4tools/modules/flay/register.h"
 #include "backends/p4tools/modules/flay/toolname.h"
+#include "ir/dbprint.h"
 
 namespace P4::P4Tools::Flay {
 namespace {
@@ -59,7 +60,7 @@ int main(int argc, char **argv) {
                 return 0;
             }
             if (result.status == EquivalenceResult::Status::Different) {
-                std::cout << "Different\n";
+                std::cout << "Different\n" << DBPrint::setprec(DBPrint::Prec_Low);
                 for (const auto &[input, value] : result.counterexample) {
                     std::cout << input->label << " = " << *value << '\n';
                 }

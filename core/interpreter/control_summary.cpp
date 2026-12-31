@@ -13,10 +13,59 @@ bool isScalar(const IR::Type *type) {
     return type->is<IR::Type_Boolean>();
 }
 
+bool isReference(const IR::Expression *expr) {
+    while (const auto *member = expr->to<IR::Member>()) expr = member->expr;
+    return expr->is<IR::PathExpression>();
+}
+
+const IR::Expression *validityReceiver(const IR::Expression *expr) {
+    const auto *call = expr->to<IR::MethodCallExpression>();
+    if (!call || !call->arguments->empty()) return nullptr;
+    const auto *method = call->method->to<IR::Member>();
+    if (!method || method->member != IR::Type_Header::isValid ||
+        !method->expr->type->is<IR::Type_Header>() || !isReference(method->expr)) {
+        return nullptr;
+    }
+    return method->expr;
+}
+
+bool impliesValidity(const IR::Expression *condition, bool value, const IR::Expression *header) {
+    if (const auto *neg = condition->to<IR::LNot>()) {
+        return impliesValidity(neg->expr, !value, header);
+    }
+    // Both operands of a true conjunction or a false disjunction have the same value.
+    if ((value && condition->is<IR::LAnd>()) || (!value && condition->is<IR::LOr>())) {
+        const auto *op = condition->checkedTo<IR::Operation_Binary>();
+        return impliesValidity(op->left, value, header) ||
+               impliesValidity(op->right, value, header);
+    }
+    const auto *receiver = validityReceiver(condition);
+    return value && receiver && receiver->equiv(*header);
+}
+
 // Specialization can approximate externs and table applications. Check the entire body
 // before execution so that an unmodeled effect cannot disappear from the final values.
-class CheckControl : public Inspector {
+class CheckControl : public Inspector, public P4WriteContext {
     const ExecutionState &state;
+
+    // Validity cannot change in the supported subset. A test in an enclosing branch
+    // therefore still holds when the control reads the field.
+    bool guarded(const IR::Expression *header) const {
+        for (auto *ctx = getContext(); ctx; ctx = ctx->parent) {
+            if (ctx->child_index == 0) continue;
+            const bool thenBranch = ctx->child_index == 1;
+            if (const auto *stmt = ctx->node->to<IR::IfStatement>()) {
+                if (impliesValidity(stmt->condition, thenBranch, header)) return true;
+            } else if (const auto *mux = ctx->node->to<IR::Mux>()) {
+                if (impliesValidity(mux->e0, thenBranch, header)) return true;
+            } else if (const auto *op = ctx->node->to<IR::LAnd>()) {
+                if (impliesValidity(op->left, true, header)) return true;
+            } else if (const auto *op = ctx->node->to<IR::LOr>()) {
+                if (impliesValidity(op->left, false, header)) return true;
+            }
+        }
+        return false;
+    }
 
     bool preorder(const IR::Statement *stmt) override {
         if (const auto *assign = stmt->to<IR::AssignmentStatement>()) {
@@ -34,11 +83,17 @@ class CheckControl : public Inspector {
     }
 
     bool preorder(const IR::Expression *expr) override {
+        if (const auto *header = validityReceiver(expr)) {
+            supported &= state.exists(ToolsVariables::getHeaderValidity(header));
+            return false;
+        }
         if (expr->is<IR::PathExpression>() || expr->is<IR::Member>()) {
-            const auto *root = expr;
-            while (const auto *member = root->to<IR::Member>()) root = member->expr;
-            supported &= root->is<IR::PathExpression>() &&
-                         state.exists(ToolsVariables::convertReference(expr));
+            supported &= isReference(expr) && state.exists(ToolsVariables::convertReference(expr));
+            const auto *member = expr->to<IR::Member>();
+            if (supported && member &&
+                state.resolveType(member->expr->type)->is<IR::Type_Header>() && isRead()) {
+                supported &= guarded(member->expr);
+            }
             return false;
         }
         if (const auto *slice = expr->to<IR::Slice>()) {
@@ -58,7 +113,7 @@ class CheckControl : public Inspector {
 
  public:
     bool supported = true;
-    explicit CheckControl(const ExecutionState &state) : state(state) {}
+    explicit CheckControl(const ExecutionState &state) : state(state) { visitDagOnce = false; }
 };
 
 class CheckDefined : public Inspector {
@@ -80,10 +135,21 @@ class ControlSummary {
     // Bind the control's own parameter names to symbols shared by both executions.
     bool bind(const IR::StateVariable &ref, cstring name, IR::Direction direction) {
         const auto *type = ref->type;
-        if (const auto *structure = type->to<IR::Type_Struct>()) {
+        if (const auto *structure = type->to<IR::Type_StructLike>()) {
+            if (structure->is<IR::Type_Header>()) {
+                if (direction != IR::Direction::In && direction != IR::Direction::InOut)
+                    return false;
+                if (!bind(ToolsVariables::getHeaderValidity(ref),
+                          name + "." + ToolsVariables::VALID, direction)) {
+                    return false;
+                }
+            } else if (!structure->is<IR::Type_Struct>()) {
+                return false;
+            }
             for (const auto *field : structure->fields) {
-                const auto *member =
-                    new IR::Member(state.resolveType(field->type), ref, field->name);
+                const auto *fieldType = state.resolveType(field->type);
+                if (structure->is<IR::Type_Header>() && !isScalar(fieldType)) return false;
+                const auto *member = new IR::Member(fieldType, ref, field->name);
                 if (!bind(member, name + "." + field->name.name, direction)) return false;
             }
             return true;
@@ -139,7 +205,13 @@ class ControlSummary {
             CheckDefined checkDefined;
             value->apply(checkDefined);
             if (!checkDefined.defined) return std::nullopt;
-            summary.outputs.emplace(name, Observation{value});
+            Observation output{value};
+            const auto *member = ref->to<IR::Member>();
+            if (member && member->expr->type->is<IR::Type_Header>() &&
+                member->member != ToolsVariables::VALID) {
+                output.defined = state.get(ToolsVariables::getHeaderValidity(member->expr));
+            }
+            summary.outputs.emplace(name, output);
         }
         return std::move(summary);
     }
