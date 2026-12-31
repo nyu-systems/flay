@@ -19,6 +19,10 @@ ctest --test-dir p4c/build -R '^flay-' --output-on-failure
 The reference tests use the version of Z3 that P4C builds by default.
 Other versions can simplify expressions differently and change which statements Flay removes.
 
+To build the gRPC client and service library, add `-DP4TOOLS_FLAY_WITH_GRPC=ON`
+to the CMake command. Building gRPC with the bundled Protobuf requires CMake
+3.24 or later. An installed P4Runtime package must include the `grpc` component.
+
 ## Parser analysis
 
 Flay computes data-plane expressions using data-flow analysis with state merging.

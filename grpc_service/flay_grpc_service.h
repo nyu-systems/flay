@@ -5,11 +5,7 @@
 #include <future>
 
 #include "backends/p4tools/modules/flay/core/specialization/flay_service.h"
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-#pragma GCC diagnostic ignored "-Wpedantic"
-#include "control-plane/p4/v1/p4runtime.grpc.pb.h"
-#pragma GCC diagnostic pop
+#include "p4/v1/p4runtime.grpc.pb.h"
 
 namespace P4::P4Tools::Flay {
 
