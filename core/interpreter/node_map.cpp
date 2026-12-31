@@ -22,26 +22,31 @@ bool NodeAnnotationMap::initializeReachabilityMapping(const IR::Node *node,
 bool NodeAnnotationMap::initializeExpressionMapping(const IR::Expression *expression,
                                                     const IR::Expression *value,
                                                     const IR::Expression *cond) {
-    SymbolCollector collector;
-    value->apply(collector);
-    const auto &collectedSymbols = collector.collectedSymbols();
-    for (const auto &symbol : collectedSymbols) {
-        _expressionSymbolMap[symbol.get()].emplace(expression);
+    return mergeExpression(expression, new SubstitutionExpression(cond, value));
+}
+
+bool NodeAnnotationMap::mergeExpression(const IR::Expression *expression,
+                                        SubstitutionExpression *value) {
+    // Unrolling can produce several copies of a single read. A substitution in the original
+    // program affects every iteration, so discard it if the copies disagree.
+    auto [it, inserted] = _substitutionMap.emplace(expression, value);
+    auto *previous = it->second;
+    if (previous == nullptr || previous == value) return inserted;
+    if (value == nullptr || !previous->originalExpression()->equiv(*value->originalExpression())) {
+        it->second = nullptr;
     }
-    auto result = _substitutionMap.emplace(expression, new SubstitutionExpression(cond, value));
-    return result.second;
+    return inserted;
 }
 
 void NodeAnnotationMap::mergeAnnotationMapping(const NodeAnnotationMap &otherMap) {
     _reachabilityMap.insert(otherMap._reachabilityMap.begin(), otherMap._reachabilityMap.end());
-    _substitutionMap.insert(otherMap._substitutionMap.begin(), otherMap._substitutionMap.end());
+    for (const auto &[expression, value] : otherMap._substitutionMap) {
+        mergeExpression(expression, value);
+    }
 
     for (const auto &symbol : otherMap.reachabilitySymbolMap()) {
         _reachabilitySymbolMap[symbol.first.get()].insert(symbol.second.begin(),
                                                           symbol.second.end());
-    }
-    for (const auto &symbol : otherMap.expressionSymbolMap()) {
-        _expressionSymbolMap[symbol.first.get()].insert(symbol.second.begin(), symbol.second.end());
     }
 }
 
@@ -56,10 +61,21 @@ void NodeAnnotationMap::substitutePlaceholders(Transform &substitute) {
 
 SymbolMap NodeAnnotationMap::reachabilitySymbolMap() const { return _reachabilitySymbolMap; }
 
-SymbolMap NodeAnnotationMap::expressionSymbolMap() const { return _expressionSymbolMap; }
+SymbolMap NodeAnnotationMap::expressionSymbolMap() const {
+    SymbolMap dependencies;
+    for (const auto &[expression, value] : _substitutionMap) {
+        if (value == nullptr) continue;
+        SymbolCollector collector;
+        value->originalExpression()->apply(collector);
+        for (const auto &symbol : collector.collectedSymbols()) {
+            dependencies[symbol.get()].emplace(expression);
+        }
+    }
+    return dependencies;
+}
 
 ReachabilityMap NodeAnnotationMap::reachabilityMap() const { return _reachabilityMap; }
 
-SubstitutionMap NodeAnnotationMap::substitutionMap() const { return _substitutionMap; }
+const SubstitutionMap &NodeAnnotationMap::substitutionMap() const { return _substitutionMap; }
 
 }  // namespace P4::P4Tools::Flay
