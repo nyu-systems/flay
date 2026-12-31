@@ -1,0 +1,9 @@
+Eliminated node at line 80: t2.apply();
+Eliminated node at line 82: t3.apply();
+statement_count_before:7
+statement_count_after:5
+cyclomatic_complexity:6
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

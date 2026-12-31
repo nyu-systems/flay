@@ -1,0 +1,10 @@
+Eliminated node at line 340: if (hdr.encap_ipv4.isValid()) {
+Eliminated node at line 234: table_fwd.apply();
+Eliminated node at line 385: if (ostd.drop) {
+statement_count_before:69
+statement_count_after:63
+cyclomatic_complexity:23
+num_parsers_paths:18
+num_updates_processed:0
+num_respecializations:0
+

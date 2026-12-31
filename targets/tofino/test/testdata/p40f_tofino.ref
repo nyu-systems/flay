@@ -3,8 +3,8 @@ Eliminated node at line 977: ipv4_lpm.apply();
 Replaced node at line 877: meta.p0f_metadata.quirk_zero_id: exact; //none with 0
 Replaced node at line 882: meta.p0f_metadata.quirk_zero_ack: exact; //none with 0
 Replaced node at line 883: meta.p0f_metadata.quirk_opt_zero_ts1: exact; with 0
-statement_count_before:154
-statement_count_after:153
+statement_count_before:153
+statement_count_after:152
 cyclomatic_complexity:65
 num_parsers_paths:4895
 num_updates_processed:0

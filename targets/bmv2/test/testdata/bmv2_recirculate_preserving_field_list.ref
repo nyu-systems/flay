@@ -1,0 +1,12 @@
+Eliminated node at line (unknown): { hdr.ethernet.ethertype = 43690;
+  if (meta.is_recirculated_without_anno) {
+    hdr.ethernet.ethertype = 48059;
+  } else {
+     } }
+statement_count_before:9
+statement_count_after:7
+cyclomatic_complexity:2
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

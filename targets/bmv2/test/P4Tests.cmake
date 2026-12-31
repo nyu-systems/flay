@@ -9,11 +9,12 @@ include(${CMAKE_CURRENT_LIST_DIR}/TestTemplate.cmake)
 set(V1_SEARCH_PATTERNS "include.*v1model.p4" "main|common_v1_test")
 # General BMv2 tests supplied by the compiler.
 set(FLAY_P4TESTS_FOR_BMV2
-    "${P4C_SOURCE_DIR}/testdata/p4_16_samples/*.p4"
-    "${P4C_SOURCE_DIR}/testdata/p4_16_samples/dash/*.p4"
-    "${P4C_SOURCE_DIR}/testdata/p4_16_samples/fabric_*/fabric.p4"
-    "${P4C_SOURCE_DIR}/testdata/p4_16_samples/omec/*.p4"
-    "${P4C_SOURCE_DIR}/testdata/p4_16_samples/pins/*.p4"
+    "${P4C_SOURCE_DIR}/testdata/core/*.p4"
+    "${P4C_SOURCE_DIR}/testdata/bmv2/v1model/*.p4"
+    "${P4C_SOURCE_DIR}/testdata/bmv2/v1model/dash/*.p4"
+    "${P4C_SOURCE_DIR}/testdata/bmv2/v1model/fabric_*/fabric.p4"
+    "${P4C_SOURCE_DIR}/testdata/bmv2/v1model/omec/*.p4"
+    "${P4C_SOURCE_DIR}/testdata/bmv2/v1model/pins/*.p4"
     # Custom tests
     "${CMAKE_CURRENT_LIST_DIR}/programs/*.p4"
 )

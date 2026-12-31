@@ -1,0 +1,10 @@
+Replaced node at line 65: meter_table.apply(); with meter_assign();
+Eliminated node at line 67: h.h.color_status = 2;
+Eliminated node at line 69: h.h.color_status = 1;
+statement_count_before:8
+statement_count_after:6
+cyclomatic_complexity:2
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

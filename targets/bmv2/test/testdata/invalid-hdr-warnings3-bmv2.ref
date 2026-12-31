@@ -1,8 +1,0 @@
-Replaced node at line 42: switch (hdr.h1.data) with 0
-statement_count_before:16
-statement_count_after:14
-cyclomatic_complexity:2
-num_parsers_paths:1
-num_updates_processed:0
-num_respecializations:0
-

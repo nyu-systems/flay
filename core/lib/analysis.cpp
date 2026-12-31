@@ -31,12 +31,11 @@ size_t computeCyclomaticComplexity(const IR::P4Program &program) {
         printFeature("cyclomatic_complexity", 4, "Node: %1% %2%", node->node_type_name(),
                      node->getSourceInfo().toBriefSourceFragment());
     }
-    for (const auto &edgePair : currentDCG->getOutEdges()) {
-        edgeCount += edgePair.second->size();
-        for (const auto *targetNode : *edgePair.second) {
+    for (const auto &[source, targets] : currentDCG->getOutEdges()) {
+        edgeCount += targets.size();
+        for (const auto *targetNode : targets) {
             printFeature("cyclomatic_complexity", 4, "Edge: %1% %2% -> %3% %4%",
-                         edgePair.first->node_type_name(),
-                         edgePair.first->getSourceInfo().toBriefSourceFragment(),
+                         source->node_type_name(), source->getSourceInfo().toBriefSourceFragment(),
                          targetNode->node_type_name(),
                          targetNode->getSourceInfo().toBriefSourceFragment());
         }
@@ -99,11 +98,11 @@ size_t ParserPathsCounter::countPathsSub(DCGVertexType node) {
     level++;
 
     numPaths[node] = ParserPathsCounter::VISITING_FLAG;
-    auto &targets = dcg->getOutEdges().at(node);
-    BUG_CHECK(!targets->empty(),
+    const auto &targets = dcg->getOutEdges().at(node);
+    BUG_CHECK(!targets.empty(),
               "Nodes should have children, because we already terminate on accept/reject");
     size_t count = 0;
-    for (const auto *target : *targets) {
+    for (const auto *target : targets) {
         if (numPaths.find(target) != numPaths.end() &&
             numPaths[target] == ParserPathsCounter::VISITING_FLAG) {
             // Ignore visiting nodes, meaning that we don't count parser loops.

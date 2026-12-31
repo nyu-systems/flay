@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "backends/p4tools/common/lib/util.h"
-#include "backends/p4tools/modules/flay/core/control_plane/protobuf_utils.h"
+#include "backends/p4tools/modules/flay/core/lib/return_macros.h"
 #include "backends/p4tools/modules/flay/targets/fpga/symbolic_state.h"
 #include "backends/p4tools/modules/flay/targets/fpga/xsa/program_info.h"
 #include "backends/p4tools/modules/flay/targets/fpga/xsa/stepper.h"
@@ -40,21 +40,7 @@ CompilerResultOrError FpgaBaseFlayTarget::runCompilerImpl(const CompilerOptions 
     }
     /// After the front end, get the P4Runtime API for the pna architecture.
     /// TODO: We need to implement the P4Runtime handler for Fpga.
-    std::optional<P4::P4RuntimeAPI> p4runtimeApi;
-    auto p4UserInfo = FlayOptions::get().userP4Info();
-    if (p4UserInfo.has_value()) {
-        ASSIGN_OR_RETURN(
-            auto p4Info,
-            Protobuf::deserializeObjectFromFile<p4::config::v1::P4Info>(p4UserInfo.value()),
-            std::nullopt);
-        p4runtimeApi = P4::P4RuntimeAPI(p4Info.New(), nullptr);
-    } else {
-        /// After the front end, get the P4Runtime API for the V1model architecture.
-        p4runtimeApi = P4::P4RuntimeSerializer::get()->generateP4Runtime(program, "pna"_cs);
-        if (errorCount() > 0) {
-            return std::nullopt;
-        }
-    }
+    ASSIGN_OR_RETURN(auto p4runtimeApi, getP4RuntimeApi(program, "pna"_cs), std::nullopt);
 
     program = runMidEnd(options, program);
     if (program == nullptr) {
@@ -70,8 +56,8 @@ CompilerResultOrError FpgaBaseFlayTarget::runCompilerImpl(const CompilerOptions 
                      FpgaControlPlaneInitializer().generateInitialControlPlaneConstraints(program),
                      std::nullopt);
 
-    return {*new FlayCompilerResult{CompilerResult(*program), *originalProgram,
-                                    p4runtimeApi.value(), initialControlPlaneState}};
+    return {*new FlayCompilerResult{CompilerResult(*program), *originalProgram, p4runtimeApi,
+                                    initialControlPlaneState}};
 }
 
 /* =============================================================================================

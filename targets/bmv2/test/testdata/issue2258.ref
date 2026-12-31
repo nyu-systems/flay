@@ -1,0 +1,9 @@
+Eliminated node at line 47: simple_table.apply();
+Replaced node at line 41: simple_action(): exact @name("dummy_name") ; with 1
+statement_count_before:4
+statement_count_after:3
+cyclomatic_complexity:0
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

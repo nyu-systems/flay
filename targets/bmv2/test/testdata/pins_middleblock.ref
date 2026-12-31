@@ -1,6 +1,6 @@
 Eliminated node at line 998: ipv6_tunnel_termination_table.apply();
 Eliminated node at line 868: disable_vlan_checks_table.apply();
-Eliminated node at line 1546: acl_pre_ingress_table.apply();
+Eliminated node at line 1545: acl_pre_ingress_table.apply();
 Eliminated node at line 1006: if (local_metadata.apply_tunnel_decap_at_end_of_pre_ingress) {
 Eliminated node at line 805: l3_admit_table.apply();
 Eliminated node at line 537: vrf_table.apply();
@@ -8,10 +8,10 @@ Replaced node at line 540: ipv4_table.apply(); with routing_lookup_drop_0/drop()
 Eliminated node at line 541: ipv4_multicast_table.apply();
 Replaced node at line 544: ipv6_table.apply(); with routing_lookup_drop_1/drop();
 Eliminated node at line 545: ipv6_multicast_table.apply();
-Eliminated node at line 1408: acl_ingress_table.apply();
-Eliminated node at line 1409: acl_ingress_mirror_and_redirect_table.apply();
-Eliminated node at line 1410: acl_ingress_security_table.apply();
-Eliminated node at line 1411: if (cancel_copy) {
+Eliminated node at line 1407: acl_ingress_table.apply();
+Eliminated node at line 1408: acl_ingress_mirror_and_redirect_table.apply();
+Eliminated node at line 1409: acl_ingress_security_table.apply();
+Eliminated node at line 1410: if (cancel_copy) {
 Eliminated node at line 663: if (local_metadata.wcmp_group_id_valid) {
 Eliminated node at line 666: if (local_metadata.nexthop_id_valid) {
 Eliminated node at line 679: if (local_metadata.acl_drop) {
@@ -30,7 +30,7 @@ Eliminated node at line 1114: if (local_metadata.acl_drop) {
 Replaced node at line 565: neighbor_id_value : exact @id(2) @format(IPV6_ADDRESS) @name("neighbor_id"); with 0
 Replaced node at line 926: replica_instance_t multicast_replica_instance = standard_metadata.egress_rid; with 0
 Replaced node at line 1060: (port_id_t)standard_metadata.egress_port : optional @id(4) @name("out_port") @sai_field(SAI_ACL_TABLE_ATTR_FIELD_OUT_PORT); with 0
-Replaced node at line 1626: if (!(standard_metadata.instance_type == 1 && standard_metadata.egress_rid == 1)) { with 0
+Replaced node at line 1625: if (!(standard_metadata.instance_type == 1 && standard_metadata.egress_rid == 1)) { with 0
 Replaced node at line 756: if (standard_metadata.instance_type == 1 && standard_metadata.egress_rid == 2) { with 0
 Replaced node at line 883: if (standard_metadata.instance_type == 1 && standard_metadata.egress_rid == 2 && !(local_metadata.mirror_encap_vlan_id == NO_VLAN_ID || local_metadata.mirror_encap_vlan_id == INTERNAL_VLAN_ID)) { with 0
 Replaced node at line 883: if (standard_metadata.instance_type == 1 && standard_metadata.egress_rid == 2 && !(local_metadata.mirror_encap_vlan_id == NO_VLAN_ID || local_metadata.mirror_encap_vlan_id == INTERNAL_VLAN_ID)) { with 0

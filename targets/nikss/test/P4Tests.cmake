@@ -55,7 +55,7 @@ set(P4TESTS_FOR_FPGA
   # P4Studio tests
   "${P4C_SOURCE_DIR}/backends/ebpf/psa/examples/*.p4"
   # Custom tests
-  "${P4C_SOURCE_DIR}/backends/ebpf/tests/p4testdata/*.p4"
+  "${P4C_SOURCE_DIR}/testdata/ebpf/psa/*.p4"
 )
 
 p4c_find_tests("${P4TESTS_FOR_FPGA}" PSA_TESTS INCLUDE "${PSA_SEARCH_PATTERNS}" EXCLUDE "")

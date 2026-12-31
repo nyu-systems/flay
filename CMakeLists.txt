@@ -1,9 +1,6 @@
 # CMake file for P4Flay.
 project(flay)
 
-# Add cmake directory to our module path. Also add cmake directory from P4C
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
-
 option(P4TOOLS_FLAY_WITH_GRPC "Build with gRPC support" OFF)
 
 # Declare common P4Flay variables.
@@ -24,8 +21,6 @@ set(FLAY_BFRUNTIME_TESTS_PROTO ${FLAY_BFRUNTIME_DIR}/flaytests.proto)
 add_subdirectory(core)
 
 if(P4TOOLS_FLAY_WITH_GRPC)
-  include(GRpc)
-  p4c_obtain_grpc()
   add_subdirectory(grpc_service)
 endif()
 
@@ -86,7 +81,7 @@ configure_file(register.h.in register.h)
 
 add_library(flay STATIC ${FLAY_SOURCES})
 if(P4TOOLS_FLAY_WITH_GRPC)
-  target_link_libraries(flay PUBLIC flay-grpc flay-grpc-service)
+  target_link_libraries(flay PRIVATE flay-grpc-service)
 endif()
 target_link_libraries(flay ${FLAY_LIBS})
 

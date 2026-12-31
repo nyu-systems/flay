@@ -4,7 +4,6 @@ on:
   push:
     branches: [master]
   pull_request:
-    branches: [master]
 
 # Cancel any preceding run on the pull request.
 concurrency:
@@ -15,7 +14,7 @@ jobs:
   # Build and test Flay on M1 Mac.
   build-and-test-flay-on-mac-m1:
     name: Build and test Flay on Mac(M1)
-    runs-on: macos-14
+    runs-on: macos-latest
     env:
       CTEST_PARALLEL_LEVEL: 4
       CMAKE_UNITY_BUILD: ON

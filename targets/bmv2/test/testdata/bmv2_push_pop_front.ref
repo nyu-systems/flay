@@ -1,0 +1,8 @@
+Eliminated node at line 39: if (h.eth_hdr[0].isValid()) {
+statement_count_before:9
+statement_count_after:7
+cyclomatic_complexity:1
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

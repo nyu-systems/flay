@@ -1,0 +1,8 @@
+Replaced node at line 73: vlan_stg.apply(); with MyAction1();
+statement_count_before:7
+statement_count_after:7
+cyclomatic_complexity:0
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

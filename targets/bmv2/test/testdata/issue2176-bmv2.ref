@@ -1,9 +1,0 @@
-Eliminated node at line 50: if (h.h.b > 8w1) {
-Replaced node at line 50: if (h.h.b > 8w1) { with 0
-statement_count_before:7
-statement_count_after:6
-cyclomatic_complexity:1
-num_parsers_paths:1
-num_updates_processed:0
-num_respecializations:0
-

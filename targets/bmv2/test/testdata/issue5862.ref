@@ -1,0 +1,8 @@
+Eliminated node at line 30: if (h.u.b.isValid()) { h.result.flags = h.result.flags | 2; }
+statement_count_before:8
+statement_count_after:7
+cyclomatic_complexity:2
+num_parsers_paths:1
+num_updates_processed:0
+num_respecializations:0
+

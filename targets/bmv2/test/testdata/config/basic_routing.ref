@@ -1,0 +1,12 @@
+Replaced node at line 76: meta.ingress_metadata.nexthop_index: exact; with 0
+Replaced node at line 106: meta.ingress_metadata.bd: exact; with 0
+Replaced node at line 116: meta.ingress_metadata.vrf: exact; with 0
+Replaced node at line 127: meta.ingress_metadata.vrf: exact; with 0
+Replaced node at line 138: meta.ingress_metadata.nexthop_index: exact; with 0
+statement_count_before:20
+statement_count_after:20
+cyclomatic_complexity:15
+num_parsers_paths:2
+num_updates_processed:6
+num_respecializations:1
+

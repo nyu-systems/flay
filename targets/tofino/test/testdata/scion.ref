@@ -3,8 +3,7 @@ Eliminated node at line 1279: hdr.scion_hop_1.mac = hdr.bridge.hop_field_1.hop_f
 Eliminated node at line 1330: tbl_select_accelerator.apply();
 Eliminated node at line 1444: if (hdr.scion_common.nextHdr == 0xCB) {
 Eliminated node at line 1483: bool ingress_verification_successful = tbl_ingress_verification.apply().hit;
-Eliminated node at line (unknown): { tmp_41 = tbl_bfd_local_0/tbl_bfd_local.apply().hit;
-  bfd_state_0/bfd_state = !tmp_41; }
+Eliminated node at line 1486: bfd_state = !tbl_bfd_local.apply().hit;
 Eliminated node at line 1489: bfd_state = tbl_bfd_remote.apply().hit;
 Eliminated node at line 1500: if (local_destination) {
 Eliminated node at line 1523: forward_local_ipv6:
