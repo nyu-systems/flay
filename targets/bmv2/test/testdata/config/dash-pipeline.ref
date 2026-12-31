@@ -86,7 +86,6 @@ Eliminated node at line (unknown): { if (meta.encap_data.dash_encapsulation == d
 Eliminated node at line 1220: if (meta.eni_data.dscp_mode == dash_tunnel_dscp_mode_t.PIPE_MODEL) {
 Eliminated node at line 963: if (meta.meter_policy_en == 1) {
 Eliminated node at line 969: meta.meter_class = meta.policy_meter_class;
-Eliminated node at line 983: eni_meter.apply();
 Replaced node at line 706: push_action_static_encap(hdr = hdr, meta = meta, encap = dash_encapsulation, vni = tunnel_key, underlay_sip = meta.eni_data.pl_underlay_sip, underlay_dip = underlay_dip, overlay_dmac = hdr.u0_ethernet.dst_addr); with 0
 Replaced node at line 825: push_vxlan_tunnel_u0(hdr, meta.overlay_data.dmac, meta.encap_data.underlay_dmac, meta.encap_data.underlay_smac, meta.encap_data.underlay_dip, meta.encap_data.underlay_sip, meta.encap_data.vni); with 0
 Replaced node at line 589: push_vxlan_tunnel_u0(hdr, meta.overlay_data.dmac, meta.encap_data.underlay_dmac, meta.encap_data.underlay_smac, meta.encap_data.underlay_dip, meta.encap_data.underlay_sip, meta.encap_data.vni); with 0
@@ -131,7 +130,7 @@ Replaced node at line 963: if (meta.meter_policy_en == 1) { with 0
 Replaced node at line 968: if (meta.meter_policy_en == 1) { with 0
 Replaced node at line 973: if (meta.meter_class == 0 || meta.mapping_meter_class_override == 1) { with 0
 statement_count_before:539
-statement_count_after:448
+statement_count_after:449
 cyclomatic_complexity:204
 num_parsers_paths:280
 num_updates_processed:7

@@ -9,9 +9,16 @@
 #include "backends/p4tools/modules/flay/core/interpreter/program_info.h"
 #include "backends/p4tools/modules/flay/core/interpreter/stepper.h"
 #include "backends/p4tools/modules/flay/options.h"
+#include "frontends/p4/frontend.h"
 #include "ir/ir.h"
 
 namespace P4::P4Tools::Flay {
+
+class FlayFrontEndPolicy : public P4::FrontEndPolicy {
+    [[nodiscard]] bool skipSideEffectOrdering() const override {
+        return FlayOptions::get().skipSideEffectOrdering();
+    }
+};
 
 class FlayTarget : public CompilerTarget {
  public:
@@ -34,6 +41,11 @@ class FlayTarget : public CompilerTarget {
     // The arch map needs to be public to be subclassed.
     /// @returns a reference to the architecture map defined in this target
     static const ArchSpec *getArchSpec();
+
+    /// Direct resources can update state independently of the action that the table selects.
+    [[nodiscard]] virtual bool hasDirectResources(const IR::P4Table & /*table*/) const {
+        return false;
+    }
 
     /// @returns the initial control plane constraints as computed by the target and the input file.
     static std::optional<ControlPlaneConstraints> computeControlPlaneConstraints(

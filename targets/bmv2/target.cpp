@@ -6,6 +6,7 @@
 #include <optional>
 #include <vector>
 
+#include "backends/bmv2/common/v1model.h"
 #include "backends/p4tools/common/lib/util.h"
 #include "backends/p4tools/modules/flay/core/lib/return_macros.h"
 #include "backends/p4tools/modules/flay/targets/bmv2/program_info.h"
@@ -13,6 +14,7 @@
 #include "control-plane/p4RuntimeSerializer.h"
 #include "frontends/common/options.h"
 #include "frontends/common/resolveReferences/referenceMap.h"
+#include "frontends/p4/strengthReduction.h"
 #include "ir/ir.h"
 #include "lib/cstring.h"
 #include "lib/exceptions.h"
@@ -33,6 +35,25 @@ using namespace ::P4::literals;
  * ============================================================================================= */
 
 V1ModelFlayTarget::V1ModelFlayTarget() : FlayTarget("bmv2", "v1model") {}
+
+bool V1ModelFlayTarget::hasDirectResources(const IR::P4Table &table) const {
+    const auto &attributes = P4V1::V1Model::instance().tableAttributes;
+    return table.properties->getProperty(attributes.meters.name) != nullptr ||
+           table.properties->getProperty(attributes.counters.name) != nullptr;
+}
+
+P4::FrontEnd V1ModelFlayTarget::mkFrontEnd() const {
+    class V1ModelFrontEndPolicy : public FlayFrontEndPolicy {
+        P4::StrengthReductionPolicy *getStrengthReductionPolicy() const override {
+            // Match simple_switch: combining a shift and a slice can exceed its 8-bit shift limit.
+            auto *policy = new P4::StrengthReductionPolicy();
+            policy->enablePlusSliceToShiftTransform = true;
+            return policy;
+        }
+    };
+    static V1ModelFrontEndPolicy policy;
+    return P4::FrontEnd(&policy);
+}
 
 void V1ModelFlayTarget::make() {
     static V1ModelFlayTarget *INSTANCE = nullptr;

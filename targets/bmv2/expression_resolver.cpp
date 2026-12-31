@@ -33,6 +33,15 @@ namespace Bmv2V1modelExterns {
 
 using namespace P4::literals;
 
+// Each meter read can produce a new color, including repeated calls from the same action.
+static const IR::Expression *readMeter(const ExternMethodImpls::ExternInfo &info) {
+    const auto &result = info.externArgs->back()->expression->checkedTo<IR::InOutReference>()->ref;
+    auto label = info.externObjectRef.path->toString() + "_" + info.methodName + "_" +
+                 std::to_string(info.externArgs->id);
+    info.state.set(result, ToolsVariables::getSymbolicVariable(result->type, label));
+    return nullptr;
+}
+
 const ExternMethodImpls EXTERN_METHOD_IMPLS({
     {"*method.mark_to_drop"_cs,
      {"standard_metadata"_cs},
@@ -314,9 +323,7 @@ const ExternMethodImpls EXTERN_METHOD_IMPLS({
      *  and should be ignored by the caller.
      * ======================================================================================
      */
-    {"meter.execute_meter"_cs,
-     {"index"_cs, "result"_cs},
-     [](const ExternMethodImpls::ExternInfo & /*externInfo*/) { return nullptr; }},
+    {"meter.execute_meter"_cs, {"index"_cs, "result"_cs}, readMeter},
     /* ======================================================================================
      *  direct_meter.read
      *  A direct_meter object is created by calling its constructor.
@@ -348,9 +355,7 @@ const ExternMethodImpls EXTERN_METHOD_IMPLS({
      *               and RFC 2698 for the meaning of these colors).
      * ======================================================================================
      */
-    {"direct_meter.read"_cs,
-     {"result"_cs},
-     [](const ExternMethodImpls::ExternInfo & /*externInfo*/) { return nullptr; }},
+    {"direct_meter.read"_cs, {"result"_cs}, readMeter},
     /* ======================================================================================
      *  digest
      *  Calling digest causes a message containing the values specified in
